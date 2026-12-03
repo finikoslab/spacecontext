@@ -43,8 +43,8 @@ The first **live** scan of a new account is free as well (one free scan per card
 
 Every page of this documentation is also served as plain Markdown (the page's URL with `.md`), and the whole set comes in the formats agents read best:
 
-- **`llms.txt`** — https://spacecontext.app/developers/docs/llms.txt: an index of every page with a one-line description. Give this URL to an agent; it fetches only the pages it needs.
-- **`llms-full.txt`** — https://spacecontext.app/developers/docs/llms-full.txt: everything in one file, to paste into a conversation or add to a project's files.
+- **`llms.txt`** — https://developers.spacecontext.app/docs/llms.txt: an index of every page with a one-line description. Give this URL to an agent; it fetches only the pages it needs.
+- **`llms-full.txt`** — https://developers.spacecontext.app/docs/llms-full.txt: everything in one file, to paste into a conversation or add to a project's files.
 - **The MCP server** — `https://mcp.spacecontext.app/mcp`: connect Claude or any MCP client to read your spaces themselves, not only the docs. → [Connect an assistant](mcp/connect.md)
 
-For tooling: the [OpenAPI contract](https://spacecontext.app/developers/docs/openapi.json) (code generation, validation) and a [ZIP of every page](https://spacecontext.app/developers/docs/spacecontext-docs.zip) with the contract, for offline use.
+For tooling: the [OpenAPI contract](https://developers.spacecontext.app/docs/openapi.json) (code generation, validation) and a [ZIP of every page](https://developers.spacecontext.app/docs/spacecontext-docs.zip) with the contract, for offline use.

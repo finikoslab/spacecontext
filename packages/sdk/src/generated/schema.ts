@@ -202,6 +202,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/spaces/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export a space as a PDF report
+         * @description The Report pack (`application/pdf`). With `kind=inventory` (the default), one scan laid out as an inventory and schedule of condition: area by area, every item, issue and key location with one original frame, its condition and its photo check, then the facts stated in the walkthrough, a declaration with signature lines and the SHA-256 of every frame reproduced. With `kind=checkout`, the differences from the scan `from` to the scan `scan` (the current one when omitted), exactly as `GET /spaces/{id}/diff` computes them: missing only when a frame confirms it, not seen stays not seen, with a frame of each scan per difference. Built from the documents this key may read: a redacted document gives a redacted report, and sensitive values are never printed. English (`language=en`, the default) or Italian (`language=it`). For a space scanned with the app, a past scan (`scan` or `from`) requires the `spaces:sensitive` scope, as for the diff.
+         */
+        get: operations["getSpaceReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spaces/{id}/report/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a link to a PDF report
+         * @description A URL that serves one report of this space without a key until it expires, to hand to someone who has no account (a tenant, a landlord, a prospect). The report is built at each download, with the same content as `GET /spaces/{id}/report`; nothing is stored. A deleted space or scan ends the link; otherwise it cannot be revoked before it expires, so keep `expires_in` as short as the handover needs. Only for spaces created through the API (`spc_…`).
+         */
+        post: operations["createSpaceReportLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-links/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Serve a PDF report from a link
+         * @description The URL returned by `POST /spaces/{id}/report/link`, exactly as given. No key: the signature in the path is the authorisation.
+         */
+        get: operations["getReportByLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/spaces/{id}/ask": {
         parameters: {
             query?: never;
@@ -1201,6 +1261,17 @@ export interface components {
                 accepted_at: string;
             } | null;
         };
+        /** @description Optional acquisition labels, saved only when this request creates the account. Invalid values are ignored and never prevent sign-in. Labels are trimmed, lowercased, at most 64 characters, [a-z0-9._-] only; emails, free text and common IDs are rejected. signup_source uses utm_source, then ref, then the referrer hostname. Referrer stores only a hostname; paths and queries are discarded. Existing users are never updated. Before migration 0041, sign-in succeeds without saving attribution. */
+        SignupAttribution: {
+            /** @description Coarse source label, e.g. google. */
+            utm_source?: string;
+            /** @description Coarse campaign label, e.g. winter-launch. */
+            utm_campaign?: string;
+            /** @description HTTP(S) URL or hostname. Only its hostname is stored. */
+            referrer?: string;
+            /** @description Coarse referral label; never a person or account ID. */
+            ref?: string;
+        };
         SpaceCreateRequest: {
             name: string;
             description?: string | null;
@@ -1441,6 +1512,7 @@ export interface components {
             user: components["schemas"]["ConsoleUser"];
         };
         AgentCreditRequest: {
+            attribution?: components["schemas"]["SignupAttribution"];
             /**
              * @description US cents to pay (and, on mainnet, to credit): US$1.00 is one live scan. x402 clients cap a payment at US$1 by default; raise their limit to pay more at once
              * @default 100
@@ -1965,6 +2037,135 @@ export interface operations {
             404: components["responses"]["ErrorResponse"];
             409: components["responses"]["ErrorResponse"];
             429: components["responses"]["RateLimited"];
+        };
+    };
+    getSpaceReport: {
+        parameters: {
+            query?: {
+                kind?: "inventory" | "checkout";
+                /** @description The language of the report's own words; text captured from the space stays as recorded. */
+                language?: "en" | "it";
+                /** @description Id of the scan to report (for a check-out, the later one). Defaults to the current one. */
+                scan?: string;
+                /** @description Id of the check-in scan. Required when `kind=checkout`. */
+                from?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF report */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            400: components["responses"]["ErrorResponse"];
+            401: components["responses"]["ErrorResponse"];
+            403: components["responses"]["ErrorResponse"];
+            404: components["responses"]["ErrorResponse"];
+            409: components["responses"]["ErrorResponse"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    createSpaceReportLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default inventory
+                     * @enum {string}
+                     */
+                    kind?: "inventory" | "checkout";
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    language?: "en" | "it";
+                    /** @description Id of the scan to report (for a check-out, the later one). Defaults to the current one. */
+                    scan?: string;
+                    /** @description Id of the check-in scan. Required when `kind` is `checkout`. */
+                    from?: string;
+                    /**
+                     * @description Lifetime of the link in seconds: 5 minutes to 7 days.
+                     * @default 604800
+                     */
+                    expires_in?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description The link */
+            201: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uri
+                         * @description Serves the PDF to anyone who has it, until `expires_at`.
+                         */
+                        url: string;
+                        /** Format: date-time */
+                        expires_at: string;
+                        /** @enum {string} */
+                        kind: "inventory" | "checkout";
+                        /** @enum {string} */
+                        language: "en" | "it";
+                        filename: string;
+                    };
+                };
+            };
+            400: components["responses"]["ErrorResponse"];
+            401: components["responses"]["ErrorResponse"];
+            403: components["responses"]["ErrorResponse"];
+            404: components["responses"]["ErrorResponse"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    getReportByLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF report */
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["ErrorResponse"];
+            404: components["responses"]["ErrorResponse"];
+            429: components["responses"]["ErrorResponse"];
         };
     };
     askSpace: {

@@ -848,11 +848,11 @@ describe('MCP tools', () => {
     expect(names).toEqual(
       [
         'ask_space', 'compare_scans', 'get_evidence_photo', 'get_scan_status', 'get_space', 'list_scans', 'list_spaces', 'search_spaces',
-        'get_space_markdown', 'check_frame', 'capture_checklist', 'wallet', 'create_scan', 'upload_frame', 'start_scan', 'follow_scan', 'cancel_scan',
+        'get_space_markdown', 'get_report_link', 'check_frame', 'capture_checklist', 'wallet', 'create_scan', 'upload_frame', 'start_scan', 'follow_scan', 'cancel_scan',
       ].sort()
     );
     const annotations = Object.fromEntries(tools.map((entry) => [entry.name, entry.annotations]));
-    const writing = ['create_scan', 'upload_frame', 'start_scan', 'cancel_scan'];
+    const writing = ['create_scan', 'upload_frame', 'start_scan', 'cancel_scan', 'get_report_link'];
     for (const name of names.filter((entry) => !writing.includes(entry))) {
       expect(annotations[name], name).toMatchObject({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
     }
@@ -860,6 +860,8 @@ describe('MCP tools', () => {
     expect(annotations.start_scan).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
     expect(annotations.upload_frame).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
     expect(annotations.cancel_scan).toMatchObject({ readOnlyHint: false, destructiveHint: true });
+    // A link that works without signing in is not a read.
+    expect(annotations.get_report_link).toMatchObject({ readOnlyHint: false, destructiveHint: false, openWorldHint: false });
     expect(tools.every((entry) => !entry.annotations.openWorldHint)).toBe(true);
     // The public Server Card lists exactly these tools.
     expect(CARD_TOOLS.map((entry) => entry.name).sort()).toEqual(names);
@@ -1182,6 +1184,40 @@ describe('MCP tools: the whole space, photos and scanning', () => {
     expect(refused.content[0]!.text).toContain('VALIDATION_ERROR');
     expect(refused.content[0]!.text).toContain(limit);
     expect(backend.calls.filter((entry) => entry.method === 'DELETE').map((entry) => entry.path)).toEqual(['/spaces/spc_new']);
+  });
+
+  it('gives a link to a PDF report, and says what it needs', async () => {
+    const { accessToken } = await connect();
+    const link = { url: 'https://api.example.test/v1/report-links/abc.def', expires_at: '2026-12-10T10:00:00.000Z', kind: 'checkout', language: 'it', filename: 'flat-check-out.pdf' };
+    backend = fakeBackend({ 'POST /spaces/spc_new/report/link': () => new Response(JSON.stringify(link), { status: 201, headers: { 'Content-Type': 'application/json' } }) });
+    const result = await tool(accessToken, 'get_report_link', { space_id: 'spc_new', kind: 'checkout', from_scan_id: 'scn_1', scan_id: 'scn_2', language: 'it', expires_in_hours: 48 });
+    expect(result.isError).toBeUndefined();
+    expect(JSON.parse(result.content[0]!.text!)).toMatchObject({ url: link.url, expires_at: link.expires_at, kind: 'checkout' });
+    expect(result.content[0]!.text).toContain('Anyone who has this URL');
+    const sent = backend.calls.find((entry) => entry.method === 'POST' && entry.path === '/spaces/spc_new/report/link')!;
+    expect(sent.body).toEqual({ kind: 'checkout', language: 'it', from: 'scn_1', scan: 'scn_2', expires_in: 172800 });
+    expect(sent.headers.get('Authorization')).toBe(`Bearer ${API_KEY}`);
+
+    // The defaults are the API's: nothing is sent for what was not asked.
+    backend = fakeBackend({ 'POST /spaces/spc_new/report/link': () => new Response(JSON.stringify({ ...link, kind: 'inventory', language: 'en' }), { status: 201, headers: { 'Content-Type': 'application/json' } }) });
+    await tool(accessToken, 'get_report_link', { space_id: 'spc_new' });
+    expect(backend.calls.find((entry) => entry.path === '/spaces/spc_new/report/link')!.body).toEqual({});
+    // An inventory takes no check-in scan, whatever was passed.
+    await tool(accessToken, 'get_report_link', { space_id: 'spc_new', from_scan_id: 'scn_1' });
+    expect(backend.calls.filter((entry) => entry.path === '/spaces/spc_new/report/link')[1]!.body).toEqual({});
+
+    // A check-out without its check-in is refused before the API is asked.
+    backend = fakeBackend();
+    const missing = await tool(accessToken, 'get_report_link', { space_id: 'spc_new', kind: 'checkout' });
+    expect(missing.isError).toBe(true);
+    expect(missing.content[0]!.text).toContain('from_scan_id');
+    expect(backend.calls.some((entry) => entry.path.endsWith('/report/link'))).toBe(false);
+
+    // A scan that is not this space's: the API's answer, with what to check.
+    backend = fakeBackend({ 'POST /spaces/spc_new/report/link': () => new Response(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Scan not found', request_id: 'r' } }), { status: 404, headers: { 'Content-Type': 'application/json' } }) });
+    const unknown = await tool(accessToken, 'get_report_link', { space_id: 'spc_new', scan_id: 'scn_9' });
+    expect(unknown.isError).toBe(true);
+    expect(unknown.content[0]!.text).toContain('list_scans');
   });
 
   it('answers follow_scan with final: false, not an error, when the scan outlasts the wait', async () => {

@@ -2,6 +2,10 @@
 
 All packages of this repository share a version.
 
+## Unreleased
+
+- API: `POST /spaces/{id}/report/link` gives a URL that serves a PDF report without a key for up to 7 days, for someone with no account. SDK: `spaces.reportLink()`. MCP server: `get_report_link`.
+
 ## 0.2.1 — 2026-10-15
 
 - The SDK and the CLI are built and published from this repository's GitHub Actions (`release.yml`), with npm provenance: npm shows which commit and workflow built each version. The workflow publishes with trusted publishing, so no npm token is stored anywhere. It only stages a version, and a maintainer makes it public with 2FA. The SDK and the CLI code are the same as in 0.2.0.
