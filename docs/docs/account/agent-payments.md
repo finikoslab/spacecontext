@@ -77,7 +77,7 @@ The answer:
   "api_key": "sc_live_…",
   "api_key_prefix": "sc_live_ab12",
   "notice": "Store api_key now: it is shown only this once. …",
-  "docs": "https://spacecontext.app/developers/docs/"
+  "docs": "https://developers.spacecontext.app/docs/"
 }
 ```
 
