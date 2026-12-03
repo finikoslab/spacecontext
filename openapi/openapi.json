@@ -833,6 +833,119 @@
         }
       }
     },
+    "/spaces/{id}/report": {
+      "get": {
+        "operationId": "getSpaceReport",
+        "summary": "Export a space as a PDF report",
+        "description": "The Report pack (`application/pdf`). With `kind=inventory` (the default), one scan laid out as an inventory and schedule of condition: area by area, every item, issue and key location with one original frame, its condition and its photo check, then the facts stated in the walkthrough, a declaration with signature lines and the SHA-256 of every frame reproduced. With `kind=checkout`, the differences from the scan `from` to the scan `scan` (the current one when omitted), exactly as `GET /spaces/{id}/diff` computes them: missing only when a frame confirms it, not seen stays not seen, with a frame of each scan per difference. Built from the documents this key may read: a redacted document gives a redacted report, and sensitive values are never printed. English (`language=en`, the default) or Italian (`language=it`). For a space scanned with the app, a past scan (`scan` or `from`) requires the `spaces:sensitive` scope, as for the diff.",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(app|spc)_"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inventory",
+                "checkout"
+              ],
+              "default": "inventory"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "description": "The language of the report's own words; text captured from the space stays as recorded.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "it"
+              ],
+              "default": "en"
+            }
+          },
+          {
+            "name": "scan",
+            "in": "query",
+            "required": false,
+            "description": "Id of the scan to report (for a check-out, the later one). Defaults to the current one.",
+            "schema": {
+              "type": "string",
+              "pattern": "^scn_"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Id of the check-in scan. Required when `kind=checkout`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^scn_"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF report",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
     "/spaces/{id}/ask": {
       "post": {
         "operationId": "askSpace",
@@ -5319,6 +5432,28 @@
           }
         }
       },
+      "SignupAttribution": {
+        "type": "object",
+        "description": "Optional acquisition labels, saved only when this request creates the account. Invalid values are ignored and never prevent sign-in. Labels are trimmed, lowercased, at most 64 characters, [a-z0-9._-] only; emails, free text and common IDs are rejected. signup_source uses utm_source, then ref, then the referrer hostname. Referrer stores only a hostname; paths and queries are discarded. Existing users are never updated. Before migration 0041, sign-in succeeds without saving attribution.",
+        "properties": {
+          "utm_source": {
+            "type": "string",
+            "description": "Coarse source label, e.g. google."
+          },
+          "utm_campaign": {
+            "type": "string",
+            "description": "Coarse campaign label, e.g. winter-launch."
+          },
+          "referrer": {
+            "type": "string",
+            "description": "HTTP(S) URL or hostname. Only its hostname is stored."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Coarse referral label; never a person or account ID."
+          }
+        }
+      },
       "SpaceCreateRequest": {
         "type": "object",
         "required": [
@@ -6309,6 +6444,9 @@
       "AgentCreditRequest": {
         "type": "object",
         "properties": {
+          "attribution": {
+            "$ref": "#/components/schemas/SignupAttribution"
+          },
           "amount_cents": {
             "type": "integer",
             "minimum": 100,

@@ -27,7 +27,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'API',
-      items: ['api/overview', 'api/scans', 'api/search-and-ask', 'api/skills-and-diff', 'api/webhooks', 'api/space-document', 'api/errors', { type: 'link', label: 'API reference', href: '/api-reference' }],
+      items: ['api/overview', 'api/scans', 'api/search-and-ask', 'api/skills-and-diff', 'api/report', 'api/webhooks', 'api/space-document', 'api/errors', { type: 'link', label: 'API reference', href: '/api-reference' }],
     },
     'sdk/typescript',
     {
