@@ -1,4 +1,4 @@
-import type { components } from '../generated/schema.js';
+import type { components, paths } from '../generated/schema.js';
 import { errorFromResponse, SpaceContextError } from '../errors.js';
 import { parseServerSentEvents, type ServerSentEvent } from './sse.js';
 import { byteLength, FileReadError, formatSize, isUploadStream } from './body.js';
@@ -101,6 +101,23 @@ export interface UploadStream {
  * video of gigabytes from disk without loading it in memory.
  */
 export type UploadBody = Blob | ArrayBuffer | Uint8Array | UploadStream;
+
+/** What `spaces.reportLink` builds a link to. */
+export interface ReportLinkParams {
+  /** `inventory` (default): one scan. `checkout`: the differences from `from` to `scan`. */
+  kind?: 'inventory' | 'checkout';
+  /** The language of the report's own words: `en` (default) or `it`. */
+  language?: 'en' | 'it';
+  /** The check-in scan; required with `kind: 'checkout'`. */
+  from?: string;
+  /** The scan reported (for a check-out, the later one); the current one when omitted. */
+  scan?: string;
+  /** Lifetime in seconds: 300 to 604800 (7 days, the default). */
+  expiresIn?: number;
+}
+
+/** A link to a PDF report: `url` serves it to anyone who has it, until `expires_at`. */
+export type ReportLink = paths['/spaces/{id}/report/link']['post']['responses']['201']['content']['application/json'];
 
 /** What a scan may be on this deployment of the API (`limits` of `GET /v1`). */
 export interface ScanLimits {
@@ -430,6 +447,23 @@ export class SpaceContext {
         method: 'GET',
         path: `/spaces/${encodeURIComponent(id)}/diff`,
         query: { from: params.from, to: params.to },
+        idempotent: true,
+        signal: options.signal,
+      }),
+
+    /**
+     * A URL that serves one PDF report of a space without a key until it expires
+     * (5 minutes to 7 days, 7 days by default), to hand to someone with no
+     * account. The report is built at each download and never prints sensitive
+     * values; a deleted space or scan ends the link, nothing else revokes it.
+     * Only spaces created through the API (`spc_…`).
+     */
+    reportLink: (id: string, params: ReportLinkParams = {}, options: RequestOptions = {}) =>
+      this.json<ReportLink>({
+        method: 'POST',
+        path: `/spaces/${encodeURIComponent(id)}/report/link`,
+        json: { kind: params.kind, language: params.language, from: params.from, scan: params.scan, expires_in: params.expiresIn },
+        // Asking twice gives two links to the same report: nothing is stored or charged.
         idempotent: true,
         signal: options.signal,
       }),

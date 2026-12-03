@@ -222,6 +222,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/spaces/{id}/report/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a link to a PDF report
+         * @description A URL that serves one report of this space without a key until it expires, to hand to someone who has no account (a tenant, a landlord, a prospect). The report is built at each download, with the same content as `GET /spaces/{id}/report`; nothing is stored. A deleted space or scan ends the link; otherwise it cannot be revoked before it expires, so keep `expires_in` as short as the handover needs. Only for spaces created through the API (`spc_…`).
+         */
+        post: operations["createSpaceReportLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-links/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Serve a PDF report from a link
+         * @description The URL returned by `POST /spaces/{id}/report/link`, exactly as given. No key: the signature in the path is the authorisation.
+         */
+        get: operations["getReportByLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/spaces/{id}/ask": {
         parameters: {
             query?: never;
@@ -2035,6 +2075,97 @@ export interface operations {
             404: components["responses"]["ErrorResponse"];
             409: components["responses"]["ErrorResponse"];
             429: components["responses"]["RateLimited"];
+        };
+    };
+    createSpaceReportLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default inventory
+                     * @enum {string}
+                     */
+                    kind?: "inventory" | "checkout";
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    language?: "en" | "it";
+                    /** @description Id of the scan to report (for a check-out, the later one). Defaults to the current one. */
+                    scan?: string;
+                    /** @description Id of the check-in scan. Required when `kind` is `checkout`. */
+                    from?: string;
+                    /**
+                     * @description Lifetime of the link in seconds: 5 minutes to 7 days.
+                     * @default 604800
+                     */
+                    expires_in?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description The link */
+            201: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uri
+                         * @description Serves the PDF to anyone who has it, until `expires_at`.
+                         */
+                        url: string;
+                        /** Format: date-time */
+                        expires_at: string;
+                        /** @enum {string} */
+                        kind: "inventory" | "checkout";
+                        /** @enum {string} */
+                        language: "en" | "it";
+                        filename: string;
+                    };
+                };
+            };
+            400: components["responses"]["ErrorResponse"];
+            401: components["responses"]["ErrorResponse"];
+            403: components["responses"]["ErrorResponse"];
+            404: components["responses"]["ErrorResponse"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    getReportByLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF report */
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["ErrorResponse"];
+            404: components["responses"]["ErrorResponse"];
+            429: components["responses"]["ErrorResponse"];
         };
     };
     askSpace: {

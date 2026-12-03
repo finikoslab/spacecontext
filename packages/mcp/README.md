@@ -37,7 +37,7 @@ Revoking that key in the console ends the connection, and the assistant asks you
 
 ## Tools
 
-Reading tools, on every connection (annotated read-only and idempotent):
+Reading tools, on every connection (annotated read-only and idempotent, except `get_report_link`):
 
 | Tool | |
 | --- | --- |
@@ -47,6 +47,7 @@ Reading tools, on every connection (annotated read-only and idempotent):
 | `get_space_markdown` | The whole space as one Markdown page, to load it as context in one call |
 | `ask_space` | A short answer with citations, or `documented: false` |
 | `list_scans`, `compare_scans` | The scan history, and what changed between two scans, with evidence from both |
+| `get_report_link` | A link, valid for up to 7 days, to the PDF inventory or check-out report of a space, for someone with no account. Not read-only: the link works without signing in |
 | `get_evidence_photo` | The original video frame behind a record, as an image |
 | `get_scan_status`, `follow_scan` | Where a scan is; `follow_scan` waits on the event stream and reports progress |
 | `wallet` | Balance, free scans left, price of a scan |

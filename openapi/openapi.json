@@ -946,6 +946,192 @@
         }
       }
     },
+    "/spaces/{id}/report/link": {
+      "post": {
+        "operationId": "createSpaceReportLink",
+        "summary": "Create a link to a PDF report",
+        "description": "A URL that serves one report of this space without a key until it expires, to hand to someone who has no account (a tenant, a landlord, a prospect). The report is built at each download, with the same content as `GET /spaces/{id}/report`; nothing is stored. A deleted space or scan ends the link; otherwise it cannot be revoked before it expires, so keep `expires_in` as short as the handover needs. Only for spaces created through the API (`spc_…`).",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(app|spc)_"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "inventory",
+                      "checkout"
+                    ],
+                    "default": "inventory"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "it"
+                    ],
+                    "default": "en"
+                  },
+                  "scan": {
+                    "type": "string",
+                    "pattern": "^scn_",
+                    "description": "Id of the scan to report (for a check-out, the later one). Defaults to the current one."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^scn_",
+                    "description": "Id of the check-in scan. Required when `kind` is `checkout`."
+                  },
+                  "expires_in": {
+                    "type": "integer",
+                    "minimum": 300,
+                    "maximum": 604800,
+                    "default": 604800,
+                    "description": "Lifetime of the link in seconds: 5 minutes to 7 days."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The link",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "url",
+                    "expires_at",
+                    "kind",
+                    "language",
+                    "filename"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Serves the PDF to anyone who has it, until `expires_at`."
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "inventory",
+                        "checkout"
+                      ]
+                    },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "it"
+                      ]
+                    },
+                    "filename": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/report-links/{token}": {
+      "get": {
+        "operationId": "getReportByLink",
+        "security": [],
+        "summary": "Serve a PDF report from a link",
+        "description": "The URL returned by `POST /spaces/{id}/report/link`, exactly as given. No key: the signature in the path is the authorisation.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF report",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        }
+      }
+    },
     "/spaces/{id}/ask": {
       "post": {
         "operationId": "askSpace",

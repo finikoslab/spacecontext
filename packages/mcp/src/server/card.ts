@@ -13,6 +13,7 @@ export const CARD_TOOLS: ReadonlyArray<{ name: string; title: string; descriptio
   { name: 'ask_space', title: 'Ask a space', description: 'A short answer from the records of one space, with citations, or "not documented".' },
   { name: 'list_scans', title: 'List scans of a space', description: 'The scan history of a space.' },
   { name: 'compare_scans', title: 'Compare two scans', description: 'What changed between two scans, with photo evidence of both.' },
+  { name: 'get_report_link', title: 'Get a link to a PDF report', description: 'A link, valid for up to 7 days, to the PDF inventory or check-out report of a space, for someone with no account.' },
   { name: 'get_evidence_photo', title: 'Get an evidence photo', description: 'The original video frame behind a record.' },
   { name: 'get_scan_status', title: 'Scan status', description: 'Where a scan is.' },
   { name: 'follow_scan', title: 'Follow a scan', description: 'Waits for a running scan and reports its progress.' },
