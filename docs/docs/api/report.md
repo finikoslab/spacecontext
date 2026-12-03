@@ -54,4 +54,23 @@ Whatever the scope, **sensitive values are never printed**: a Wi-Fi password or 
 
 Each frame is embedded once, at most 60 per scan, read under the owner's own storage prefix with the same rules as the signed URLs of the document: for a space of the app, only the frames stored before the analysis the report is about. A frame that cannot be served is printed as "no frame". A report of a typical scan weighs 1–3 MB.
 
+## A link for someone with no account
+
+`POST /spaces/{id}/report/link` returns a URL that serves one report without a key, to hand to a tenant, a landlord or an agency:
+
+```bash
+curl -X POST https://api.spacecontext.app/v1/spaces/spc_…/report/link \
+  -H "Authorization: Bearer $SPACECONTEXT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"kind":"checkout","from":"scn_…","language":"en","expires_in":172800}'
+```
+
+```json
+{ "url": "https://api.spacecontext.app/v1/report-links/…", "expires_at": "2026-12-05T10:00:00.000Z", "kind": "checkout", "language": "en", "filename": "….pdf" }
+```
+
+Every field of the body is optional: `kind`, `language`, `scan` and `from` mean what they mean above, and `expires_in` is the lifetime in seconds, from 300 to 604800 (7 days, the default). Only for spaces created through the API (`spc_…`).
+
+Nothing is stored. The report is built again at each download, as a key without `spaces:sensitive` would read it, so a deleted space or scan ends the link. Otherwise a link cannot be withdrawn before it expires: keep `expires_in` as short as the handover needs. In the SDK: `client.spaces.reportLink(id, { kind, from, expiresIn })`. In the MCP server: [`get_report_link`](../mcp/tools.md#get_report_link).
+
 In the console, the Export tab downloads the inventory in English or Italian, and the comparison of two scans in the History tab downloads the check-out report.

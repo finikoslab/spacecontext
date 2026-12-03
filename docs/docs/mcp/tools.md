@@ -70,6 +70,21 @@ What changed between two scans of a space: items added, moved, recounted or in a
 
 For spaces scanned with the app, past scans are not screened, so this needs a connection granted sensitive values.
 
+## `get_report_link`
+
+A link to the [PDF report](../api/report.md) of a space, for someone who has no Space Context account: a tenant, a landlord, an agency. Anyone who has the link downloads the PDF, with no sign-in, until it expires. Annotated as a write for that reason, though it changes nothing on the account.
+
+| Argument | Type | |
+| --- | --- | --- |
+| `space_id` | string | A space scanned through the API, the console or this connection (`spc_…`). Not available for spaces scanned with the iPhone app. |
+| `kind` | string | Optional. `inventory` (default) or `checkout`. |
+| `from_scan_id` | string | The check-in scan. Required with `checkout`. |
+| `scan_id` | string | Optional. The scan to report; for a check-out, the later one. Default the current one. |
+| `language` | string | Optional. `en` (default) or `it`. |
+| `expires_in_hours` | integer | Optional. 1 to 168 (7 days, the default). |
+
+Returns `url`, `expires_at`, `kind`, `language` and `filename`. The report never prints sensitive values. The link cannot be withdrawn before it expires, short of deleting the space or the scan.
+
 ## `get_evidence_photo`
 
 The original video frame behind a record, as an image.
