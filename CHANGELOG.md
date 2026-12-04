@@ -5,6 +5,7 @@ All packages of this repository share a version.
 ## Unreleased
 
 - API: `POST /spaces/{id}/report/link` gives a URL that serves a PDF report without a key for up to 7 days, for someone with no account. SDK: `spaces.reportLink()`. MCP server: `get_report_link`.
+- Report pack: a sentence that names a credential (a password, a PIN, a door code) is withheld whole, and the docs, the OpenAPI description and the `get_report_link` tool say what the report withholds instead of "never prints".
 
 ## 0.2.1 — 2026-10-15
 
