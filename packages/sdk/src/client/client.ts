@@ -454,8 +454,10 @@ export class SpaceContext {
     /**
      * A URL that serves one PDF report of a space without a key until it expires
      * (5 minutes to 7 days, 7 days by default), to hand to someone with no
-     * account. The report is built at each download and never prints sensitive
-     * values; a deleted space or scan ends the link, nothing else revokes it.
+     * account. The report is built at each download and withholds the sensitive
+     * values recorded in the scan and the sentences that name a credential (an
+     * automatic check of the text: read the report before sending the link); a
+     * deleted space or scan ends the link, nothing else revokes it.
      * Only spaces created through the API (`spc_…`).
      */
     reportLink: (id: string, params: ReportLinkParams = {}, options: RequestOptions = {}) =>
