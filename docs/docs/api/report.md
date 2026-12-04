@@ -48,7 +48,12 @@ Every difference carries a frame of each scan side by side, and the appendix lis
 
 The report is built from the document this key may read: a redacted document gives a redacted report, and the same 409 `ENRICHMENT_PENDING` applies to a key without `spaces:sensitive` while a space of the app is still being screened. For a space scanned with the app, a past scan (`scan` or `from`) requires the `spaces:sensitive` scope, as for the diff.
 
-Whatever the scope, **sensitive values are never printed**: a Wi-Fi password or a door code read in the walkthrough appears as "sensitive value, not printed". A report changes hands.
+Whatever the scope, **sensitive values are withheld**, because a report changes hands:
+
+- a Wi-Fi password or a door code recorded in the walkthrough appears as "sensitive value, not printed", and its value is removed from every other text;
+- a sentence that names a credential (a password, a PIN, a door, gate or alarm code) is replaced whole by `[redacted]`, and the frames of that record are left out.
+
+The check is automatic and reads the text, not the photographs. It does not find a code with no such word in its sentence ("press 7391, then the bell") or a value legible only in a frame: read a report before you hand it over.
 
 ## Frames
 

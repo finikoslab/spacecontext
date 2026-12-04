@@ -83,7 +83,7 @@ A link to the [PDF report](../api/report.md) of a space, for someone who has no 
 | `language` | string | Optional. `en` (default) or `it`. |
 | `expires_in_hours` | integer | Optional. 1 to 168 (7 days, the default). |
 
-Returns `url`, `expires_at`, `kind`, `language` and `filename`. The report never prints sensitive values. The link cannot be withdrawn before it expires, short of deleting the space or the scan.
+Returns `url`, `expires_at`, `kind`, `language` and `filename`. The report withholds the sensitive values recorded in the scan and every sentence that names a credential; the check is automatic and reads the text, not the photographs, so read the report before passing the link on. The link cannot be withdrawn before it expires, short of deleting the space or the scan.
 
 ## `get_evidence_photo`
 
