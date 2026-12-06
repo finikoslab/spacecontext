@@ -580,7 +580,7 @@ export class SpaceContext {
      */
     uploadVideo: (scan: Scan, data: UploadBody, options: RequestOptions = {}) => this.uploadVideo(scan, data, options),
 
-    /** Starts the analysis and charges the scan (the free scan first, then the wallet). */
+    /** Starts the analysis and charges the scan (the free scan first, while monthly free scans last, then the wallet). */
     start: (id: string, options: RequestOptions = {}) =>
       this.json<Scan>({
         method: 'POST',
