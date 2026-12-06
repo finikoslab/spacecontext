@@ -53,7 +53,7 @@ ffmpeg -i in.mov -vf "scale='if(gt(iw,ih),1280,-2)':'if(gt(iw,ih),-2,1280)'" \
 
 ## What happens after the upload
 
-1. **Start**: the scan is charged (the free scan first, then the balance; test keys are never charged).
+1. **Start**: the scan is charged (the free scan first, while monthly free scans last, then the balance; test keys are never charged).
 2. **Ingesting** (videos): frames and audio are extracted.
 3. **Screening**: every frame is checked once: usable or not, and which key locations it shows. Blurred, dark or covered frames are left out ([guided capture](../guides/guided-capture.md) runs the same check while you film).
 4. **Observing**: every usable frame is described.
@@ -65,4 +65,4 @@ A scan usually takes a few minutes. If it fails (`VIDEO_UNREADABLE`, `VIDEO_TOO_
 
 ## Cost
 
-$1.00 per live scan; the first live scan of a new account is free (one free scan per card). See [Billing](../account/billing.md).
+$1.00 per live scan; the first live scan of a new account is free while monthly free scans last (one free scan per card). See [Billing](../account/billing.md).

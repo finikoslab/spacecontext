@@ -24,7 +24,7 @@ It is the **same account as the Space Context iPhone app**, whichever way you si
 
 | Section | What you can do |
 | --- | --- |
-| **Overview** | Spaces, documented items, scans and questions this month, balance; 30-day charts of scans, API requests, questions and spend; usage per key; the latest scans, updated live. A short **Get started** checklist takes a new account from the demo (free) to a card on file (nothing charged) to its first live scan (free, one free scan per card). |
+| **Overview** | Spaces, documented items, scans and questions this month, balance; 30-day charts of scans, API requests, questions and spend; usage per key; the latest scans, updated live. A short **Get started** checklist takes a new account from the demo (free) to a card on file (nothing charged) to its first live scan (free while monthly free scans last, one free scan per card). |
 | **Spaces** | Every space you can read, and a search across all of them. Open one for its summary, issues, key locations, how-tos and facts, the inventory by area with the **original photos**, questions answered with sources, the scan history with **before/after comparisons**, and exports (Agent Skill, JSON). |
 | **New scan** | Drop a walkthrough video or photos, see the price (the account's free scan, if it has one, or $1.00), follow the analysis step by step, and land on the result. |
 | **Connect AI** | The MCP server URL and the steps for Claude, Claude Code, ChatGPT and Cursor, with the assistants already connected. |
