@@ -11,7 +11,7 @@ Reading, searching and asking spaces are included. **Live scans** are paid from 
 | | Price |
 | --- | --- |
 | Test keys | Free, within the [limits](../limits.md) |
-| First live scan of a new account | Free, one free scan per card (see [Add a card](#add-a-card)) |
+| First live scan of a new account | Free while monthly free scans last, one free scan per card (see [Add a card](#add-a-card)) |
 | Each live scan after that | **$1.00**, charged when the scan starts |
 | Taxes | Prices exclude applicable taxes, added at checkout where they apply (see [Taxes](#taxes)) |
 | Failed scans | Refunded automatically |
@@ -28,7 +28,7 @@ A **live key that can scan** (`scans:write`), whether you create it in the conso
 In the console, open **Billing → Add a card** (a new account also finds it in the **Get started** checklist of the Overview). As for a top-up, you first accept the billing terms (below). A **Stripe Checkout** page saves the card and **charges nothing**; your bank may ask you to confirm it with **3-D Secure**. The card counts once Stripe confirms it, within a few seconds of coming back to the console.
 
 - The card is stored by Stripe, never by us. It is the same saved card that automatic top-up uses, but saving it does not turn automatic top-up on.
-- **One free scan per card.** The first live scan of a new account is free, but a card brings a free scan only once: if the first card the account saves or pays a top-up with was already used on another Space Context account (even one since deleted), the account gets no free scan. Nothing is charged either way, and `free_scans_remaining` in the wallet says whether the free scan is there.
+- **One free scan per card.** The first live scan of a new account is free while monthly free scans last, but a card brings a free scan only once: if the first card the account saves or pays a top-up with was already used on another Space Context account (even one since deleted), the account gets no free scan. Nothing is charged either way, and `free_scans_remaining` in the wallet says whether the free scan is there.
 - Scans are paid from the balance: the card is charged only by a top-up you make or an automatic top-up you turn on.
 - A new card replaces the previous one. **Remove saved card** deletes it from Stripe; keys you already created keep working.
 
@@ -75,7 +75,7 @@ If the bank declines the card, automatic top-up turns itself off, the console sh
 
 ## When scans are charged and refunded
 
-1. `POST /v1/scans/{id}/start` charges the scan in a single atomic step: the free scan first, then the balance. If neither covers it, the start answers `402 INSUFFICIENT_FUNDS` with `balance_cents` and `price_cents`, and nothing is charged.
+1. `POST /v1/scans/{id}/start` charges the scan in a single atomic step: the free scan first, while monthly free scans last, then the balance. If neither covers it, the start answers `402 INSUFFICIENT_FUNDS` with `balance_cents` and `price_cents`, and `free_scan_cap_reached` when the account still had a free scan and this month's free scans were already used up. Nothing is charged.
 2. A scan that fails (unreadable video, nothing recognisable, processing error, or more than 2 hours of processing) is refunded once, automatically, and its files are deleted.
 3. A scan cancelled before it starts was never charged.
 
