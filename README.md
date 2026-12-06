@@ -115,7 +115,7 @@ curl -X POST https://api.spacecontext.app/v1/spaces/spc_demo/ask \
   -d '{"question": "Where is the fuse box?"}'
 ```
 
-When you're ready to scan your own spaces, add a card in the console (nothing is charged: a live key that can scan needs one), sign in with `npx spacecontext login` to get a live key and scan a video. The first live scan of a new account is free (one free scan per card). Full walkthrough: [Quickstart](https://spacecontext.app/developers/docs/quickstart/).
+When you're ready to scan your own spaces, add a card in the console (nothing is charged: a live key that can scan needs one), sign in with `npx spacecontext login` to get a live key and scan a video. The first live scan of a new account is free while monthly free scans last (one free scan per card). Full walkthrough: [Quickstart](https://spacecontext.app/developers/docs/quickstart/).
 
 ## What you get
 
@@ -137,7 +137,7 @@ When you're ready to scan your own spaces, add a card in the console (nothing is
 | | Price |
 | --- | --- |
 | Test keys, on the demo space | Free, within the [limits](https://spacecontext.app/developers/docs/limits/) |
-| First live scan of a new account | Free, one free scan per card: a card already used on another Space Context account (even a deleted one) brings none |
+| First live scan of a new account | Free while monthly free scans last, one free scan per card: a card already used on another Space Context account (even a deleted one) brings none |
 | Each live scan after that | **$1.00**, from a prepaid balance |
 | Failed scans | Refunded automatically |
 | Reading, search, questions and frame checks | Included, within the [limits](https://spacecontext.app/developers/docs/limits/) |

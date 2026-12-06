@@ -45,7 +45,7 @@ The demo space contains two real scans of an apartment in Brisbane (photos at ch
 ## Scan your own space
 
 ```bash
-npx spacecontext login                                   # a live key: a new account's first live scan is free (one per card)
+npx spacecontext login                                   # a live key: a new account's first live scan is free while monthly free scans last (one per card)
 npx spacecontext checklist --type apartment              # optional: what to film for this type of space
 npx spacecontext check ./photos --type apartment         # optional: usable frames, key locations still missing
 npx spacecontext scan ./flat.mp4 --name "Seaside flat" --type apartment
