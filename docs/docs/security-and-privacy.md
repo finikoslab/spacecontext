@@ -44,4 +44,4 @@ Webhook requests are signed (HMAC-SHA256 over the timestamp and the body), sent 
 
 ## Reporting a vulnerability
 
-Write to [support@finikos.it](mailto:support@finikos.it) with "Security" in the subject. Please do not test against other people's data.
+Write to [hello@spacecontext.app](mailto:hello@spacecontext.app) with "Security" in the subject. Please do not test against other people's data.
