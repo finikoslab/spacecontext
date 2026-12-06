@@ -170,7 +170,7 @@ Sends one image of a frames scan, at its index (`0…count-1`), through the serv
 
 ## `start_scan`
 
-Starts the analysis of an uploaded scan and charges it now: the free scan first, then the balance. Returns the scan with its `charge`. A scan that fails is refunded.
+Starts the analysis of an uploaded scan and charges it now: the free scan first, while monthly free scans last, then the balance. Returns the scan with its `charge`. A scan that fails is refunded.
 
 | Argument | Type |
 | --- | --- |
