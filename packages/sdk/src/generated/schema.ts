@@ -437,7 +437,7 @@ export interface paths {
         put?: never;
         /**
          * Charge the scan and start the analysis
-         * @description Checks that every frame (or the video) is uploaded, uses the free scan or charges the wallet, and starts the analysis. Answers 202 when it started the scan and 200 when the scan had already started. A failed analysis is refunded. Errors: 402 `PAYMENT_METHOD_REQUIRED` (a live scan needs a card on file: added in the console, nothing charged), `INSUFFICIENT_FUNDS` or `SPENDING_CAP_REACHED`, 409 `UPLOAD_INCOMPLETE`, 429 `SCANS_IN_PROGRESS`, 429 `RATE_LIMIT_EXCEEDED` with `Retry-After` when 5 live scans of the account failed that day because of their footage (no usable frame, an unreadable or too long video, nothing recognisable: each refunded) until midnight UTC, 503 `PAYMENTS_UNAVAILABLE` (a live scan where payments are not configured). Test keys are never charged and get the demo result. Needs `scans:write`.
+         * @description Checks that every frame (or the video) is uploaded, uses the account's free scan while monthly free scans last, or charges the wallet, and starts the analysis. Answers 202 when it started the scan and 200 when the scan had already started. A failed analysis is refunded. Errors: 402 `PAYMENT_METHOD_REQUIRED` (a live scan needs a card on file: added in the console, nothing charged), `INSUFFICIENT_FUNDS` (with `free_scan_cap_reached` when the account still had a free scan and this month's free scans were already used up) or `SPENDING_CAP_REACHED`, 409 `UPLOAD_INCOMPLETE`, 429 `SCANS_IN_PROGRESS`, 429 `RATE_LIMIT_EXCEEDED` with `Retry-After` when 5 live scans of the account failed that day because of their footage (no usable frame, an unreadable or too long video, nothing recognisable: each refunded) until midnight UTC, 503 `PAYMENTS_UNAVAILABLE` (a live scan where payments are not configured). Test keys are never charged and get the demo result. Needs `scans:write`.
          */
         post: operations["startScan"];
         delete?: never;
@@ -1613,6 +1613,12 @@ export interface components {
                 max_streams?: number;
                 /** @description On a 429 from `POST /spaces/{id}/scans`: the scans an account may hold created and not started. */
                 max_open_scans?: number;
+                /** @description On 402 `INSUFFICIENT_FUNDS`: the wallet balance, in USD cents. */
+                balance_cents?: number;
+                /** @description On 402 `INSUFFICIENT_FUNDS` or `SPENDING_CAP_REACHED`: the price of the scan, in USD cents. */
+                price_cents?: number;
+                /** @description On 402 `INSUFFICIENT_FUNDS`, true when the account still had its free scan and this month's free scans were already used up. The scan is charged like any other. */
+                free_scan_cap_reached?: boolean;
             } & {
                 [key: string]: unknown;
             };

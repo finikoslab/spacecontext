@@ -512,7 +512,7 @@ export function createServer(api: SpaceContext, hooks: ServerHooks = {}, origin 
     {
       title: 'Start a scan',
       description:
-        'Starts the analysis of an uploaded scan and charges it now: the free scan first, then the prepaid balance (see wallet). Then follow it with follow_scan. A scan that fails is refunded.',
+        'Starts the analysis of an uploaded scan and charges it now: the free scan first, while monthly free scans last, then the prepaid balance (see wallet). When the free scans of the month are used up the scan is charged like any other; with too little balance it answers 402 INSUFFICIENT_FUNDS with free_scan_cap_reached. Then follow it with follow_scan. A scan that fails is refunded.',
       inputSchema: z.object({ scan_id: scanId }),
       annotations: { title: 'Start a scan', ...WRITES, idempotentHint: true },
     },
