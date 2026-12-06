@@ -5,7 +5,7 @@ things said aloud on video. We take reports seriously and answer quickly.
 
 ## Reporting a vulnerability
 
-Email **support@finikos.it** with "Security" in the subject, what you found,
+Email **hello@spacecontext.app** with "Security" in the subject, what you found,
 how to reproduce it and what it could expose. Please do not open a public issue for a vulnerability,
 and do not test against other people's spaces or accounts: a test key
 (`sc_test_…`) gives you a complete demo space to work with for free.
