@@ -5,7 +5,7 @@ description: 'The JSON document a space becomes: areas, items, issues, key locat
 
 # The Space Document
 
-`GET /spaces/{id}` returns the current **Space Document** of a space; `GET /spaces/{id}/scans/{scan_id}` returns a past scan as it was recorded. The schema is versioned (`schema_version: "1.0"`) and is the same for spaces scanned with the app and through the API. The exact schema is in the [API reference](/api-reference).
+`GET /spaces/{id}` returns the current **Space Document** of a space; `GET /spaces/{id}/scans/{scan_id}` returns a past scan as it was recorded. The schema is versioned (`schema_version: "1.0"`) and is the same for spaces scanned with the app and through the API. The exact schema is in the [API reference](/api-reference). To go from a video to this JSON, see [From a video walkthrough to structured JSON](../guides/video-to-json.md).
 
 ## Top level
 
