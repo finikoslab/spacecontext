@@ -6,7 +6,7 @@ description: 'Scan a space through the API: create the space, declare a video or
 
 # Scans API
 
-A scan goes through four calls: **create**, **upload**, **start**, then **follow** it (an event stream, polling, or [webhooks](webhooks.md)). The [SDK](../sdk/typescript.md) does all of it in one call, `sc.scan()`.
+A scan goes through four calls: **create**, **upload**, **start**, then **follow** it (an event stream, polling, or [webhooks](webhooks.md)). The [SDK](../sdk/typescript.md) does all of it in one call, `sc.scan()`. See [From a video walkthrough to structured JSON](../guides/video-to-json.md).
 
 ```bash
 API=https://api.spacecontext.app/v1
