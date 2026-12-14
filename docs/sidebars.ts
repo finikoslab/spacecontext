@@ -33,7 +33,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Guides',
-      items: ['guides/claude-code-skill', 'guides/check-in-check-out', 'guides/guided-capture', 'guides/verified-evidence'],
+      items: ['guides/claude-code-skill', 'guides/check-in-check-out', 'guides/guided-capture', 'guides/verified-evidence', 'guides/video-to-json'],
     },
     'security-and-privacy',
     'limits',
