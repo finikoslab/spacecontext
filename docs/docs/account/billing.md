@@ -76,7 +76,7 @@ If the bank declines the card, automatic top-up turns itself off, the console sh
 ## When scans are charged and refunded
 
 1. `POST /v1/scans/{id}/start` charges the scan in a single atomic step: the free scan first, while monthly free scans last, then the balance. If neither covers it, the start answers `402 INSUFFICIENT_FUNDS` with `balance_cents` and `price_cents`, and `free_scan_cap_reached` when the account still had a free scan and this month's free scans were already used up. Nothing is charged.
-2. A scan that fails (unreadable video, nothing recognisable, processing error, or more than 2 hours of processing) is refunded once, automatically, and its files are deleted.
+2. A scan that fails (unreadable video, nothing recognisable, processing error, or more than 2 hours of processing) is refunded once, automatically, and its files are deleted (except the video of a walkthrough that an [organisation](organisations.md) keeps: see [Security and privacy](../security-and-privacy.md#organisations)).
 3. A scan cancelled before it starts was never charged.
 
 ## The ledger
