@@ -37,6 +37,62 @@ SpaceContext-Signature: t=1791200000,v1=5f2c…
 
 Answer with any `2xx` within 10 seconds. Do the work after answering.
 
+## Walkthroughs of an organisation
+
+When the scan is a walkthrough of an [organisation](../account/organisations.md), `scan.completed` and `scan.failed` carry one more object, `data.walkthrough`, beside `data.scan`. `data.scan` is unchanged. For every other scan `data.walkthrough` is absent: check that it is there before you read it.
+
+The events go to the live endpoints of the organisation owner's account. This is the body of a `scan.completed` sent to an endpoint such as `https://example.com/webhooks/space-context`:
+
+```json
+{
+  "id": "evt_scn_5c1e…_completed",
+  "object": "event",
+  "type": "scan.completed",
+  "livemode": true,
+  "created_at": "2026-12-15T09:16:03.000Z",
+  "data": {
+    "scan": { "object": "scan", "id": "scn_5c1e…", "space_id": "spc_7d20…", "status": "complete", … },
+    "walkthrough": {
+      "property_id": "spc_7d20…",
+      "listing_id": "LIST-001",
+      "counts": { "open_issues": 2, "issues_new": 1, "items_removed": 0, "items_not_seen": 3 },
+      "compared_with": "scn_41b9…",
+      "property_doubt": false,
+      "needs_attention": true,
+      "report": {
+        "method": "POST",
+        "path": "/v1/spaces/spc_7d20…/report/link",
+        "body": { "kind": "checkout", "scan": "scn_5c1e…", "from": "scn_41b9…" }
+      },
+      "checklist": { "before": "confirmed", "after": "not_confirmed", "after_missing_required": 2 }
+    }
+  }
+}
+```
+
+| Field | Type | Content |
+| --- | --- | --- |
+| `property_id` | string | The property: the id of the space, the same as `scan.space_id` |
+| `listing_id` | string or `null` | The property's listing ID (the space's `external_id`) |
+| `counts` | object or `null` | `null` on `scan.failed` |
+| `counts.open_issues` | number or `null` | The open issues of this walkthrough |
+| `counts.issues_new` | number or `null` | Issues the walkthrough before did not have |
+| `counts.items_removed` | number or `null` | Items verified as removed, in physical items (two chairs are 2) |
+| `counts.items_not_seen` | number or `null` | Items of the walkthrough before that this one did not show, in physical items. Not evidence of removal. |
+| `compared_with` | string or `null` | The id of the walkthrough the counts compare this one with |
+| `property_doubt` | boolean | `true` when most of what the two walkthroughs show differs: it may have been uploaded to the wrong property. See [Check the property](../account/organisations.md#check-the-property). |
+| `needs_attention` | boolean | Always `true` on `scan.failed`. On `scan.completed`: `true` when `issues_new` or `items_removed` is above 0, or `property_doubt` is `true`. |
+| `report` | object or `null` | How to get the report with your API key: `method` (`"POST"`), `path` and `body`. `null` on `scan.failed`. |
+| `checklist` | object or `null` | What was confirmed of the walkthrough's [checklist](../account/organisations.md#checklists-before-and-after-a-walkthrough); `null` when it had none |
+| `checklist.before`, `checklist.after` | string | `"none"`, `"confirmed"` or `"not_confirmed"` |
+| `checklist.after_missing_required` | number | How many items the part after the video still needs while it is not confirmed; otherwise 0 |
+
+- **Nothing to compare with.** `issues_new`, `items_removed` and `items_not_seen` are `null`, and `compared_with` is `null`, for the first walkthrough of a property, when one of the two walkthroughs has no full analysis, or when the comparison could not be read. `open_issues` is still given.
+- **The report.** `report` describes a call to [`POST /spaces/{id}/report/link`](report.md#a-link-for-someone-with-no-account). Its `body` is `{ "kind": "checkout", "scan", "from" }` when there is a walkthrough to compare with, and `{ "kind": "inventory", "scan" }` otherwise. Nothing is built until you make the call.
+- **The checklist.** `needs_attention` never depends on it. The part after the video can be confirmed up to 24 hours after the walkthrough was started, so it is often `"not_confirmed"` when the event is sent; the event is not sent again when it is confirmed.
+- **On `scan.failed`:** `{ "property_id", "listing_id", "checklist", "counts": null, "compared_with": null, "property_doubt": false, "needs_attention": true, "report": null }`.
+- If the walkthrough's data cannot be read when the event is built, the event is still sent, without `data.walkthrough`.
+
 ## Verify the signature
 
 `SpaceContext-Signature` is `t=<unix seconds>,v1=<hex HMAC-SHA256>` of `"<t>.<raw body>"`, keyed with the whole signing secret (including `whsec_`). Verify it on the **raw** body, compare in constant time, and reject old timestamps:

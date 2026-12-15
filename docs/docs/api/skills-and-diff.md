@@ -77,3 +77,7 @@ Otherwise (two scans that are not consecutive, or spaces scanned with the app) r
 Every entry carries `evidence.from` and `evidence.to`: the frames of each scan that show it, each with its signed `url` (`null` when your key may not see that image). For something gone, `to` is the photo of the empty place.
 
 For spaces scanned with the app, past scans are not screened for sensitive values, so comparisons need `spaces:sensitive`. See the [check-in / check-out guide](../guides/check-in-check-out.md).
+
+### Walkthroughs of an organisation
+
+An [organisation](../account/organisations.md#what-a-comparison-says) shows the same comparison for its walkthroughs, with two differences: removed and not-seen items are counted as physical items (two chairs are 2) where `summary` here counts entries, and a warning is added when a walkthrough may be of another property. This endpoint is unchanged.

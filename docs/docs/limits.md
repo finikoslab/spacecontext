@@ -56,6 +56,21 @@ Exceeding a rate answers `429 RATE_LIMIT_EXCEEDED` with the seconds to wait in `
 | Email sign-in code | Valid 10 minutes |
 | Terminal sign-in code (`spacecontext login`) | Valid 10 minutes; polled at most every 5 seconds |
 
+## Organisations
+
+| | Limit |
+| --- | --- |
+| Properties | 1 000 per organisation |
+| Portfolio page | 200 properties |
+| Portfolio search | 100 characters |
+| Walkthrough export | 5 000 walkthroughs per file, newest first |
+| Property import | 2 000 properties and about 512 KB per file; 500 properties written per import, the rest on sending the same file again |
+| Upload link | Works 90 days by default; 1 to 365 days |
+| Checklist | 600 characters of message, 15 items, 140 characters per item, for each of its two parts |
+| Checklist after the video | Can be confirmed for 24 hours after the walkthrough was started |
+
+See [Organisations](account/organisations.md).
+
 ## Results
 
 | | Limit |
