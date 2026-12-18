@@ -39,6 +39,8 @@ A connection allowed to scan gets a live key with `scans:write`, and such a key 
 
 ## Claude (claude.ai and Claude Desktop)
 
+Space Context is available in Claude's connector directory: open [its listing](https://claude.ai/directory/1fc77153-063c-40f6-a1ae-577e00a991ef), connect it from there and complete the sign-in. Or add it by hand as a custom connector:
+
 1. Open **Settings → Connectors**.
 2. Choose **Add custom connector**.
 3. Name it `Space Context` and paste the server URL.
