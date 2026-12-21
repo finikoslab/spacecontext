@@ -125,6 +125,7 @@ The manager's portfolio lists properties by name. A cleaner's list holds assigne
 | `doubt` | whose latest comparison carries the [warning](#check-the-property) |
 | `pending` | that have two walkthroughs to compare and no current stored comparison yet |
 | `awaiting` | whose expected check-out has passed with no walkthrough since; only where stays are recorded, for owners and admins |
+| `reading` | whose latest walkthrough is queued or being read, or, for owners and admins, has its comparison not there yet: nothing to do but wait. The console's **Being read now** |
 
 Each filter has a counter: how many properties it lists within the current search, next to the count of all of them. The three filters about the comparison (`attention`, `doubt`, `pending`) and their counters are for owners and admins.
 
