@@ -4,6 +4,7 @@ All packages of this repository share a version.
 
 ## Unreleased
 
+- Docs: the property list of an organisation has a `reading` filter and counter: the properties whose latest walkthrough is being read or compared, a first walkthrough included.
 - Docs: the Claude section of [Connect an assistant](docs/docs/mcp/connect.md) links the Space Context listing in Claude's connector directory, before the custom-connector steps.
 - Docs: the first live scan of a new account is free while monthly free scans last. The README, the quickstart, the setup and CLI pages, the package READMEs and the plugin skill say so, as the billing page already does.
 - API: `POST /spaces/{id}/report/link` gives a URL that serves a PDF report without a key for up to 7 days, for someone with no account. SDK: `spaces.reportLink()`. MCP server: `get_report_link`.
